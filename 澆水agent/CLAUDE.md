@@ -193,7 +193,7 @@ def get_user_prompt(humidity, precipitation_prob, temperature,
 預期架構：
 ```python
 class WaterAgent:
-    def __init__(self, api_key: str, model_name: str = "gemini-2.0-flash"):
+    def __init__(self, api_key: str, model_name: str = "gemini-3.5-flash"):
         # 初始化 GenAI 客戶端
 
     def decide(self, humidity: float, weather_6h: dict) -> dict:
@@ -228,7 +228,7 @@ class WaterAgent:
 
 ### LLM 模型配置
 
-- **模型**：`gemini-2.0-flash`
+- **模型**：`gemini-3.5-flash`
 - **選擇原因**：快速、成本低、適合實時決策
 - **API Key**：存儲在 `.env` 中（`GOOGLE_API_KEY=...`）
 
@@ -241,11 +241,11 @@ from dotenv import load_dotenv
 load_dotenv()  # 自動讀取 GOOGLE_API_KEY
 client = genai.Client()
 
-response = client.interactions.create(
-    model="gemini-2.0-flash",
+interaction = client.interactions.create(
+    model="gemini-3.5-flash",
     input=prompt_text
 )
-output = response.output_text
+output = interaction.output_text
 ```
 
 ---
@@ -314,7 +314,7 @@ Phase 5: 優化與部署         [                    ] 0%
    - `.env` 已加入 .gitignore，不會被提交
 
 2. **LLM API 調用**：
-   - 使用 `gemini-2.0-flash` 模型
+   - 使用 `gemini-3.5-flash` 模型
    - 參考 week_18/chat_bot_1.py 的使用模式
 
 3. **模擬數據測試**：

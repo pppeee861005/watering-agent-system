@@ -33,6 +33,30 @@
 
 ---
 
+## 🔄 版本對比：v0 vs v1
+
+| 維度 | v0（硬編碼） | v1（Agent-First） |
+|------|-------------|-------------------|
+| **決策方式** | if/else 硬編碼規則 | LLM 智能推理 |
+| **決策邏輯位置** | water_agent.py | prompts.py（自然語言提示詞） |
+| **擴展方式** | 改程式碼 | 改提示詞 |
+| **推理過程** | 寫死的字串模板 | LLM 真實推理 |
+| **邊界情況處理** | 預先考慮的 if/else | 模型靈活應對 |
+| **設計階段** | 已完成（參考實現） | 進行中（Phase 1-4） |
+
+### 為什麼從 v0 升級到 v1？
+
+- **v0 智慧上限**：寫下 if/else 那一刻
+- **v1 智慧無限**：隨著提示詞改進而演化
+- **v0 維護成本**：新需求 → 改程式碼 → 測試 → 部署
+- **v1 維護成本**：新需求 → 改提示詞 → 立即生效
+- **v0 可預測性高**：但也意味著僵化
+- **v1 可擴展性高**：逐步放權給模型，系統變聰明
+
+詳見：[agent first設計理念.md](./agent%20first設計理念.md)
+
+---
+
 ## 🔧 技術棧
 
 | 組件 | 技術 | 備註 |
@@ -49,14 +73,28 @@
 
 ```
 澆水agent/
-├── readme.md                      # 本檔案
-├── 開發計劃.md                    # 完整開發計劃
-├── main.py                        # 程式入口
-├── water_agent.py                 # 核心決策邏輯
-├── prompts.py                     # LLM Prompt 模板
-├── data_generator.py              # 模擬數據生成
-├── requirements.txt               # 依賴
-└── .env                          # 環境變數
+├── 📄 文檔與配置（跨版本）
+│   ├── readme.md                      # 本檔案
+│   ├── CLAUDE.md                      # 開發指南
+│   ├── 開發計劃.md                    # 完整開發計劃
+│   ├── 開發進度表.md                  # 進度追蹤
+│   ├── agent first設計理念.md         # 設計哲學
+│   ├── requirements.txt               # 依賴
+│   ├── .env                          # 環境變數
+│   └── .gitignore
+│
+├── 🔄 v0/ - 硬編碼版本（舊設計）
+│   ├── main.py                        # 程式入口
+│   ├── watering_agent.py              # 決策邏輯（if/else 硬編碼）
+│   ├── sensor.py                      # 濕度傳感器
+│   └── test_sensor.py                 # 測試
+│
+└── 🤖 v1/ - Agent-First 版本（新設計）
+    ├── data_generator.py              # 模擬數據生成（Phase 1）
+    ├── prompts.py                     # LLM Prompt 模板（Phase 2）
+    ├── test_prompts.py                # Prompt 測試
+    ├── water_agent.py                 # 核心決策邏輯（Phase 3，待實現）
+    └── main.py                        # 程式入口（Phase 4，待實現）
 ```
 
 ---
@@ -76,9 +114,10 @@ pip install -r requirements.txt
 GOOGLE_API_KEY=your_api_key_here
 ```
 
-### 3. 執行程式
+### 3. 執行程式（v1 版本）
 
 ```bash
+cd v1
 python main.py
 ```
 
@@ -101,17 +140,27 @@ python main.py
 
 ---
 
-## 📋 開發進度
+## 📋 開發進度（v1）
 
 查看詳細開發計劃：[開發計劃.md](./開發計劃.md)
 
-### 當前階段：Phase 1 - 基礎環境與數據層
+### 當前階段：Phase 2 - LLM 提示詞設計
 
-- [ ] Phase 1: 基礎環境與數據層
-- [ ] Phase 2: LLM 提示詞設計
-- [ ] Phase 3: 核心決策邏輯
-- [ ] Phase 4: 入口程式與集成
-- [ ] Phase 5: 優化與部署
+```
+Phase 1: 基礎環境與數據層    [████████████████████] 100% ✅
+Phase 2: LLM 提示詞設計     [██████████░░░░░░░░░░] 50% 🟡
+Phase 3: 核心決策邏輯       [░░░░░░░░░░░░░░░░░░░░] 0% ⬜
+Phase 4: 入口程式與集成     [░░░░░░░░░░░░░░░░░░░░] 0% ⬜
+Phase 5: 優化與部署         [░░░░░░░░░░░░░░░░░░░░] 0% ⬜
+
+總進度：20% ✅
+```
+
+### 下一步
+
+1. **Phase 2 完成**：用 Gemini 3.5 Flash 實測 prompts.py 的邊界情況
+2. **Phase 3**：實現 water_agent.py（WaterAgent 類 + Interactions API）
+3. **Phase 4**：整合 main.py 入口程式
 
 ---
 
