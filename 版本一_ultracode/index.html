@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 澇水決策 Agent | Claude Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a202c 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1em;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Panel - Controls */
+        .control-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Slider */
+        .slider-group {
+            margin-bottom: 30px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-label span {
+            font-size: 0.95em;
+            color: #cbd5e1;
+        }
+
+        .slider-value {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right,
+                #ef4444 0%,
+                #f97316 25%,
+                #eab308 50%,
+                #84cc16 75%,
+                #22c55e 100%);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]:hover::-webkit-slider-thumb {
+            width: 28px;
+            height: 28px;
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.6);
+        }
+
+        /* Button */
+        .launch-button {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .launch-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .launch-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .launch-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Right Panel - Agent Process */
+        .agent-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .panel-title {
+            margin-bottom: 25px;
+        }
+
+        /* Process Phases */
+        .process-section {
+            margin-bottom: 25px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .process-section.active {
+            opacity: 1;
+        }
+
+        .process-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .process-header.thinking {
+            color: #f59e0b;
+        }
+
+        .process-header.reasoning {
+            color: #8b5cf6;
+        }
+
+        .process-header.decision {
+            color: #10b981;
+        }
+
+        .phase-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+        }
+
+        .process-content {
+            background: rgba(15, 23, 42, 0.5);
+            border-left: 3px solid;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .process-section.thinking .process-content {
+            border-color: #f59e0b;
+            color: #fcd34d;
+        }
+
+        .process-section.reasoning .process-content {
+            border-color: #8b5cf6;
+            color: #c4b5fd;
+        }
+
+        .process-section.decision .process-content {
+            border-color: #10b981;
+            color: #a7f3d0;
+        }
+
+        /* Loading animation */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Decision Result */
+        .decision-result {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            display: none;
+            animation: popIn 0.4s ease-out;
+        }
+
+        .decision-result.show {
+            display: block;
+        }
+
+        .result-title {
+            color: #10b981;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .result-decision {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #a7f3d0;
+        }
+
+        .result-reason {
+            color: #d1fae5;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .confidence {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #6ee7b7;
+        }
+
+        /* Bottom Panel - Watering Process */
+        .watering-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out 0.3s both;
+        }
+
+        .watering-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .watering-container {
+            display: none;
+        }
+
+        .watering-container.active {
+            display: block;
+        }
+
+        /* Water animation */
+        .water-system {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            height: 250px;
+            justify-content: center;
+        }
+
+        .watering-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .soil-container {
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(to bottom, #92400e, #b45309);
+            border-radius: 8px;
+            border: 2px solid #f59e0b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .soil-container.watering::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 0%;
+            background: linear-gradient(to bottom, #3b82f6, #1e40af);
+            animation: waterFill 2s ease-in-out infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes waterFill {
+            0%, 100% { height: 0%; }
+            50% { height: 100%; }
+        }
+
+        .moisture-display {
+            font-size: 0.85em;
+            color: #94a3b8;
+            text-align: center;
+            width: 80px;
+        }
+
+        .water-drop {
+            width: 12px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 50% 50% 50% 0%;
+            transform: rotate(-45deg);
+            animation: drip 1.5s ease-in infinite;
+        }
+
+        @keyframes drip {
+            0% {
+                opacity: 1;
+                transform: rotate(-45deg) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: rotate(-45deg) translateY(100px);
+            }
+        }
+
+        .watering-status {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+            border-radius: 8px;
+            color: #a7f3d0;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .main-layout {
+                gap: 20px;
+            }
+
+            .control-panel,
+            .agent-panel,
+            .watering-panel {
+                padding: 20px;
+            }
+
+            .water-system {
+                height: 200px;
+            }
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌱 澇水決策 Agent</h1>
+            <p>基於三維度數據的智能決策系統 | Claude AI 驅動</p>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left: Control Panel -->
+            <div class="control-panel">
+                <div class="panel-title">
+                    <span class="emoji">⚙️</span>
+                    控制變量
+                </div>
+
+                <!-- Moisture Slider -->
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>💧 土壤濕度 (%)</span>
+                        <span class="slider-value" id="moistureValue">50</span>
+                    </div>
+                    <input type="range" id="moisture" min="0" max="100" value="50">
+                </div>
+
+                <!-- Rain Slider -->
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>🌧️ 降雨預報 (%)</span>
+                        <span class="slider-value" id="rainValue">30</span>
+                    </div>
+                    <input type="range" id="rain" min="0" max="100" value="30">
+                </div>
+
+                <!-- Sunlight Slider -->
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>☀️ 日照時間 (h)</span>
+                        <span class="slider-value" id="sunlightValue">6</span>
+                    </div>
+                    <input type="range" id="sunlight" min="0" max="24" value="6">
+                </div>
+
+                <!-- Launch Button -->
+                <button class="launch-button" id="launchButton">
+                    <span class="emoji">🚀</span>
+                    啟動 Agent 決策
+                </button>
+            </div>
+
+            <!-- Right: Agent Panel -->
+            <div class="agent-panel">
+                <div class="panel-title">
+                    <span class="emoji">🤖</span>
+                    Agent 推理過程
+                </div>
+
+                <!-- Thinking Phase -->
+                <div class="process-section thinking" id="thinkingSection">
+                    <div class="process-header thinking">
+                        <div class="phase-icon spinner"></div>
+                        思考階段：分析輸入數據
+                    </div>
+                    <div class="process-content" id="thinkingContent">
+                        等待啟動...
+                    </div>
+                </div>
+
+                <!-- Reasoning Phase -->
+                <div class="process-section reasoning" id="reasoningSection">
+                    <div class="process-header reasoning">
+                        <div class="phase-icon">🧠</div>
+                        推理階段：對應守則規則
+                    </div>
+                    <div class="process-content" id="reasoningContent">
+                        等待啟動...
+                    </div>
+                </div>
+
+                <!-- Decision Phase -->
+                <div class="process-section decision" id="decisionSection">
+                    <div class="process-header decision">
+                        <div class="phase-icon">✓</div>
+                        決策結果
+                    </div>
+                    <div class="decision-result" id="decisionResult">
+                        <div class="result-title">澇水決策</div>
+                        <div class="result-decision" id="resultDecision">待執行</div>
+                        <div class="result-reason" id="resultReason">等待推理完成...</div>
+                        <div class="confidence" id="resultConfidence">置信度: --</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom: Watering Panel -->
+        <div class="watering-panel">
+            <div class="watering-title">
+                <span class="emoji">💦</span>
+                澇水執行過程
+            </div>
+            <div class="watering-container" id="wateringContainer">
+                <div class="water-system">
+                    <!-- Watering Zone 1 -->
+                    <div class="watering-zone">
+                        <div class="water-drop"></div>
+                        <div class="soil-container watering" id="soilContainer">
+                            <!-- Water animation -->
+                        </div>
+                        <div class="moisture-display">
+                            <span id="currentMoisture">50</span>%
+                        </div>
+                    </div>
+                </div>
+                <div class="watering-status" id="wateringStatus">
+                    正在澇水中...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const moistureSlider = document.getElementById('moisture');
+        const rainSlider = document.getElementById('rain');
+        const sunlightSlider = document.getElementById('sunlight');
+        const launchButton = document.getElementById('launchButton');
+
+        const moistureValue = document.getElementById('moistureValue');
+        const rainValue = document.getElementById('rainValue');
+        const sunlightValue = document.getElementById('sunlightValue');
+
+        const thinkingSection = document.getElementById('thinkingSection');
+        const reasoningSection = document.getElementById('reasoningSection');
+        const decisionSection = document.getElementById('decisionSection');
+
+        const thinkingContent = document.getElementById('thinkingContent');
+        const reasoningContent = document.getElementById('reasoningContent');
+        const decisionResult = document.getElementById('decisionResult');
+        const resultDecision = document.getElementById('resultDecision');
+        const resultReason = document.getElementById('resultReason');
+        const resultConfidence = document.getElementById('resultConfidence');
+
+        const wateringContainer = document.getElementById('wateringContainer');
+        const soilContainer = document.getElementById('soilContainer');
+        const wateringStatus = document.getElementById('wateringStatus');
+        const currentMoisture = document.getElementById('currentMoisture');
+
+        // Update slider values
+        moistureSlider.addEventListener('input', (e) => {
+            moistureValue.textContent = e.target.value;
+        });
+
+        rainSlider.addEventListener('input', (e) => {
+            rainValue.textContent = e.target.value;
+        });
+
+        sunlightSlider.addEventListener('input', (e) => {
+            sunlightValue.textContent = e.target.value;
+        });
+
+        // Decision Logic (based on h教授澇水守則.md)
+        function makeDecision(moisture, rain, sunlight) {
+            const decision = {
+                action: null,
+                reason: '',
+                priority: 0,
+                confidence: 0,
+                thinking: '',
+                reasoning: ''
+            };
+
+            // Thinking Phase
+            decision.thinking = `
+分析輸入數據：
+• 土壤濕度: ${moisture}%
+• 降雨預報: ${rain}%
+• 日照時間: ${sunlight}h
+
+開始檢查決策優先級...
+            `.trim();
+
+            // Priority 1: Dry (< 30%)
+            if (moisture < 30) {
+                decision.priority = 1;
+                decision.action = 'YES';
+                decision.confidence = 1.0;
+                decision.reasoning = `
+優先級 1：乾燥必澇
+├─ 條件：土壤濕度 < 30%
+├─ 當前值：${moisture}%
+├─ 狀態：✓ 滿足條件
+└─ 決策：【澇水】（無條件執行）
+
+理由：植物處於缺水狀態，必須立即澇水。
+置信度：100%（絕對確定）
+            `.trim();
+                decision.reason = `土壤乾燥（${moisture}%），優先級1：必須澇水`;
+            }
+            // Priority 2: Wet (> 70%)
+            else if (moisture > 70) {
+                decision.priority = 2;
+                decision.action = 'NO';
+                decision.confidence = 1.0;
+                decision.reasoning = `
+優先級 2：濕潤禁澇
+├─ 條件：土壤濕度 > 70%
+├─ 當前值：${moisture}%
+├─ 狀態：✓ 滿足條件
+└─ 決策：【不澇】（禁止澇水）
+
+理由：土壤已充分濕潤，繼續澇水會導致爛根。
+置信度：100%（絕對確定）
+            `.trim();
+                decision.reason = `土壤濕潤（${moisture}%），優先級2：禁止澇水`;
+            }
+            // Priority 3: Normal + Rain + Sunlight
+            else {
+                decision.priority = 3;
+
+                // Check rain forecast
+                if (rain > 60) {
+                    decision.action = 'NO';
+                    decision.confidence = 0.95;
+                    decision.reasoning = `
+優先級 3：正常濕度 + 高概率下雨
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (>60%)
+├─ 日照時間：${sunlight}h
+└─ 決策：【不澇】（預期下雨）
+
+理由：預報有高概率下雨，暫不澇水。
+置信度：95%（非常確定）
+                    `.trim();
+                    decision.reason = `預期高概率下雨（${rain}%），暫不澇水`;
+                }
+                // Check medium rain + sunlight
+                else if (rain > 20) {
+                    if (sunlight > 6) {
+                        decision.action = 'YES';
+                        decision.confidence = 0.85;
+                        decision.reasoning = `
+優先級 3：正常濕度 + 可能下雨 + 充足日照
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (20-60%)
+├─ 日照時間：${sunlight}h (>6h)
+└─ 決策：【澇水】（日照消耗優先）
+
+理由：日照充足，植物蒸騰快，澇水優先於等待雨水。
+置信度：85%（較確定）
+                        `.trim();
+                        decision.reason = `日照充足（${sunlight}h），澇水消耗優先`;
+                    } else {
+                        decision.action = 'NO';
+                        decision.confidence = 0.80;
+                        decision.reasoning = `
+優先級 3：正常濕度 + 可能下雨 + 日照不足
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (20-60%)
+├─ 日照時間：${sunlight}h (≤6h)
+└─ 決策：【不澇】（保守等待）
+
+理由：日照不足，植物消耗慢；預期可能下雨，建議觀望。
+置信度：80%（較確定）
+                        `.trim();
+                        decision.reason = `日照不足（${sunlight}h），保守策略：暫不澇水`;
+                    }
+                }
+                // No rain expected
+                else {
+                    if (sunlight > 6) {
+                        decision.action = 'YES';
+                        decision.confidence = 0.90;
+                        decision.reasoning = `
+優先級 3：正常濕度 + 無雨預報 + 充足日照
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (<20%)
+├─ 日照時間：${sunlight}h (>6h)
+└─ 決策：【澇水】（正常澇水）
+
+理由：基本無雨，日照充足，植物需水量高。
+置信度：90%（很確定）
+                        `.trim();
+                        decision.reason = `無雨預報，日照充足（${sunlight}h），立即澇水`;
+                    } else if (sunlight > 3) {
+                        decision.action = 'YES';
+                        decision.confidence = 0.80;
+                        decision.reasoning = `
+優先級 3：正常濕度 + 無雨預報 + 中等日照
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (<20%)
+├─ 日照時間：${sunlight}h (3-6h)
+└─ 決策：【澇水】（正常澇水）
+
+理由：基本無雨，日照適中，植物正常需水。
+置信度：80%（較確定）
+                        `.trim();
+                        decision.reason = `無雨預報，日照適中（${sunlight}h），澇水`;
+                    } else {
+                        decision.action = 'NO';
+                        decision.confidence = 0.85;
+                        decision.reasoning = `
+優先級 3：正常濕度 + 無雨預報 + 日照不足
+├─ 土壤濕度：${moisture}% ✓ (30-70%)
+├─ 降雨預報：${rain}% (<20%)
+├─ 日照時間：${sunlight}h (<3h)
+└─ 決策：【不澇】（保守觀望）
+
+理由：日照嚴重不足，植物蒸騰少，暫不澇水。
+置信度：85%（很確定）
+                        `.trim();
+                        decision.reason = `日照嚴重不足（${sunlight}h），暫不澇水`;
+                    }
+                }
+            }
+
+            return decision;
+        }
+
+        // Simulate Agent process
+        async function simulateAgent() {
+            launchButton.disabled = true;
+            wateringContainer.classList.remove('active');
+            decisionResult.classList.remove('show');
+
+            const moisture = parseInt(moistureSlider.value);
+            const rain = parseInt(rainSlider.value);
+            const sunlight = parseInt(sunlightSlider.value);
+
+            const decision = makeDecision(moisture, rain, sunlight);
+
+            // Reset sections
+            thinkingSection.classList.remove('active');
+            reasoningSection.classList.remove('active');
+            decisionSection.classList.remove('active');
+
+            // Phase 1: Thinking (1.5s)
+            await new Promise(resolve => {
+                setTimeout(() => {
+                    thinkingSection.classList.add('active');
+                    thinkingContent.textContent = decision.thinking;
+                    resolve();
+                }, 300);
+            });
+
+            // Phase 2: Reasoning (2s)
+            await new Promise(resolve => {
+                setTimeout(() => {
+                    reasoningSection.classList.add('active');
+                    reasoningContent.textContent = decision.reasoning;
+                    resolve();
+                }, 1500);
+            });
+
+            // Phase 3: Decision (1s)
+            await new Promise(resolve => {
+                setTimeout(() => {
+                    decisionSection.classList.add('active');
+                    resultDecision.textContent = decision.action === 'YES' ? '✓ 澇水' : '✗ 不澇';
+                    resultReason.textContent = decision.reason;
+                    resultConfidence.textContent = `置信度: ${Math.round(decision.confidence * 100)}%`;
+                    decisionResult.classList.add('show');
+                    resolve();
+                }, 1500);
+            });
+
+            // Phase 4: Execute watering if YES
+            if (decision.action === 'YES') {
+                await new Promise(resolve => {
+                    setTimeout(() => {
+                        wateringContainer.classList.add('active');
+                        soilContainer.classList.add('watering');
+                        wateringStatus.textContent = `澇水中... 時長：10分鐘 | 預期濕度：${Math.min(moisture + 25, 100)}%`;
+
+                        // Simulate moisture increase
+                        let progress = 0;
+                        const interval = setInterval(() => {
+                            progress += 5;
+                            const newMoisture = Math.min(moisture + (progress / 4), 100);
+                            currentMoisture.textContent = Math.round(newMoisture);
+
+                            if (progress >= 100) {
+                                clearInterval(interval);
+                                wateringStatus.textContent = `✓ 澇水完成！濕度已升至 ${Math.round(Math.min(moisture + 25, 100))}%`;
+                                soilContainer.classList.remove('watering');
+                                resolve();
+                            }
+                        }, 100);
+                    }, 1500);
+                });
+            } else {
+                wateringContainer.classList.add('active');
+                wateringStatus.textContent = '✗ 暫不澇水 | Agent 已完成決策';
+            }
+
+            launchButton.disabled = false;
+        }
+
+        // Launch button event
+        launchButton.addEventListener('click', simulateAgent);
+
+        // Keyboard shortcut (Enter)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !launchButton.disabled) {
+                simulateAgent();
+            }
+        });
+
+        // Initial message
+        thinkingContent.textContent = '準備就緒。調整滑塊後點擊「啟動 Agent 決策」開始分析。';
+    </script>
+</body>
+</html>
