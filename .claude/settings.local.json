@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit -m \"$(cat <<''EOF''\n🚀 Add watering agent system Phase 1-2 and VPS setup\n\n新增功能:\n- Phase 1: 完成基礎環境和數據層（data_generator.py）\n- Phase 2: 完成 LLM 提示詞設計（prompts.py）\n- 新增工作日誌文件（日誌/ 目錄）\n- VPS 配置文檔和開發進度追蹤\n- 版本一 UltraCode 互動式系統檔案\n\n改進:\n- 增強 .gitignore 配置（已排除 .env 和敏感信息）\n- 完整的開發計劃文檔\n- 參考實現 v0 版本\n\n🌱 Generated with Claude Code\n\nCo-Authored-By: Claude Haiku 4.5 <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git push:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
