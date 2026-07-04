@@ -1,0 +1,385 @@
+<title>澇水Agent Vultr 部署卡</title>
+
+<style>
+:root {
+  --primary: #2563eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --bg-light: #f3f4f6;
+  --text-dark: #1f2937;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-light: #1f2937;
+    --text-dark: #f3f4f6;
+  }
+}
+
+body {
+  font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+  padding: 20px;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  margin: 10px 0;
+  font-size: 28px;
+}
+
+.header p {
+  opacity: 0.7;
+  margin: 5px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--bg-light);
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .card {
+    border-color: #374151;
+  }
+}
+
+.card h3 {
+  margin: 0 0 15px 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.card h4 {
+  margin: 15px 0 8px 0;
+  color: var(--text-dark);
+  font-size: 14px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.code-block {
+  background-color: rgba(0,0,0,0.05);
+  border-left: 3px solid var(--primary);
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .code-block {
+    background-color: rgba(255,255,255,0.05);
+  }
+}
+
+.step {
+  margin: 12px 0;
+  padding: 10px;
+  border-left: 3px solid var(--success);
+  background-color: rgba(16, 185, 129, 0.05);
+}
+
+.step-num {
+  font-weight: 600;
+  color: var(--success);
+  margin-right: 8px;
+}
+
+.checklist {
+  list-style: none;
+  padding: 0;
+}
+
+.checklist li {
+  padding: 8px 0;
+  padding-left: 25px;
+  position: relative;
+}
+
+.checklist li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.info-box {
+  background-color: rgba(37, 99, 235, 0.1);
+  border-left: 3px solid var(--primary);
+  padding: 15px;
+  border-radius: 4px;
+  margin: 20px 0;
+}
+
+.warning-box {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-left: 3px solid var(--warning);
+  padding: 15px;
+  border-radius: 4px;
+  margin: 20px 0;
+}
+
+.server-info {
+  background-color: rgba(0,0,0,0.03);
+  padding: 15px;
+  border-radius: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .server-info {
+    background-color: rgba(255,255,255,0.03);
+  }
+}
+
+.server-info strong {
+  color: var(--primary);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .footer {
+    border-top-color: #374151;
+  }
+}
+</style>
+
+<div class="container">
+  <div class="header">
+    <h1>🌾 澇水Agent 部署卡</h1>
+    <p>Vultr VPS 快速部署指南</p>
+    <div class="server-info">
+      <strong>VPS 信息：</strong> IP: 108.61.160.19 | OS: Ubuntu 22.04 | 2 vCPU / 8GB RAM
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 連接 VPS -->
+    <div class="card">
+      <h3>🔐 連接 VPS</h3>
+
+      <h4>Mac / Linux / WSL</h4>
+      <div class="code-block">ssh root@108.61.160.19</div>
+
+      <h4>Windows (PuTTY)</h4>
+      <div class="code-block">
+Host: 108.61.160.19<br>
+Port: 22<br>
+User: root
+      </div>
+
+      <div class="info-box">
+        💡 需要你的 VPS 密碼（Vultr 後台生成的初始密碼）
+      </div>
+    </div>
+
+    <!-- 一鍵部署 -->
+    <div class="card">
+      <h3>⚡ 快速部署</h3>
+
+      <div class="step">
+        <span class="step-num">1</span>連接 VPS
+      </div>
+
+      <div class="step">
+        <span class="step-num">2</span>複製並執行
+        <div class="code-block">
+apt update && apt install git python3.12 python3.12-venv -y<br>
+cd /home && git clone https://github.com/pppeee861005/watering-agent-system.git<br>
+cd watering-agent-system/澇水agent<br>
+python3.12 -m venv venv && source venv/bin/activate<br>
+pip install -r requirements.txt
+        </div>
+      </div>
+
+      <div class="warning-box">
+        ⚠️ 接著配置 .env 文件（見下方）
+      </div>
+    </div>
+
+    <!-- 配置 API Key -->
+    <div class="card">
+      <h3>🔑 配置 API Key</h3>
+
+      <h4>步驟 1: 獲取 API Key</h4>
+      <p>前往 <a href="https://aistudio.google.com/apikey">Google AI Studio</a></p>
+
+      <h4>步驟 2: 創建 .env 文件</h4>
+      <div class="code-block">
+nano .env
+      </div>
+
+      <h4>步驟 3: 添加內容</h4>
+      <div class="code-block">
+GOOGLE_API_KEY=your_api_key_here
+      </div>
+
+      <h4>步驟 4: 保存</h4>
+      <div class="code-block">
+Ctrl+X → Y → Enter
+      </div>
+
+      <h4>驗證</h4>
+      <div class="code-block">
+cat .env
+      </div>
+    </div>
+
+    <!-- 測試運行 -->
+    <div class="card">
+      <h3>🧪 測試運行</h3>
+
+      <h4>激活虛擬環境</h4>
+      <div class="code-block">
+source venv/bin/activate
+      </div>
+
+      <h4>測試 1: 數據生成</h4>
+      <div class="code-block">
+python data_generator.py
+      </div>
+
+      <h4>測試 2: 完整執行</h4>
+      <div class="code-block">
+python v0/main.py
+      </div>
+
+      <div class="info-box">
+        ✅ 沒有錯誤 = 部署成功！
+      </div>
+    </div>
+
+    <!-- 常用命令 -->
+    <div class="card">
+      <h3>⌨️ 常用命令</h3>
+
+      <h4>進入項目並激活環境</h4>
+      <div class="code-block">
+cd /home/watering-agent-system/澇水agent<br>
+source venv/bin/activate
+      </div>
+
+      <h4>查看已安裝的包</h4>
+      <div class="code-block">
+pip list | grep -E 'google-genai|python-dotenv'
+      </div>
+
+      <h4>運行程式</h4>
+      <div class="code-block">
+python v0/main.py
+      </div>
+
+      <h4>檢查磁盤使用</h4>
+      <div class="code-block">
+df -h
+      </div>
+
+      <h4>檢查內存使用</h4>
+      <div class="code-block">
+free -h
+      </div>
+
+      <h4>查看進行中的進程</h4>
+      <div class="code-block">
+ps aux | grep python
+      </div>
+    </div>
+
+    <!-- 故障排查 -->
+    <div class="card">
+      <h3>🔧 故障排查</h3>
+
+      <h4>❌ Permission Denied</h4>
+      <div class="code-block">
+sudo chmod +x *.py
+      </div>
+
+      <h4>❌ 模塊找不到</h4>
+      <div class="code-block">
+source venv/bin/activate<br>
+pip install -r requirements.txt --force-reinstall
+      </div>
+
+      <h4>❌ API Key 無效</h4>
+      <div class="code-block">
+python -c "from dotenv import load_dotenv; import os; load_dotenv(); print(os.getenv('GOOGLE_API_KEY'))"
+      </div>
+
+      <h4>❌ 連接超時</h4>
+      <div class="code-block">
+ping 8.8.8.8
+      </div>
+
+      <h4>❌ Python 版本不對</h4>
+      <div class="code-block">
+python --version<br>
+# 應該是 3.12+
+      </div>
+    </div>
+
+    <!-- 檢查清單 -->
+    <div class="card">
+      <h3>✅ 部署檢查清單</h3>
+
+      <ul class="checklist">
+        <li>✅ SSH 連接到 VPS</li>
+        <li>✅ 系統已更新（apt update）</li>
+        <li>✅ Python 3.12+ 已安裝</li>
+        <li>✅ 項目已克隆</li>
+        <li>✅ 虛擬環境已創建</li>
+        <li>✅ 依賴已安裝</li>
+        <li>✅ .env 已配置 API Key</li>
+        <li>✅ 數據生成測試通過</li>
+        <li>✅ v0 版本測試通過</li>
+      </ul>
+
+      <div class="info-box" style="margin-top: 15px;">
+        全部打勾 = 🎉 部署完成！
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    🌾 澇水Agent Vultr 部署快速參考
+  </div>
+</div>
